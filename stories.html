@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>قصص وحوادث الحيتان | BLUE PULSE OMAN</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Cairo",sans-serif}
+html,body{height:100%;overflow:hidden}
+body{background:linear-gradient(180deg,#0077b6,#00b4d8,#90e0ef);color:white;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 40px;background:rgba(0,0,0,0.25);backdrop-filter:blur(8px);position:fixed;width:100%;top:0;z-index:1000}
+.logo{font-weight:bold;font-size:1.3rem}
+nav{display:flex;gap:10px}
+nav a{display:flex;justify-content:center;align-items:center;text-align:center;background:rgba(0,0,0,0.2);padding:8px 12px;border-radius:10px;min-width:140px;max-width:180px;text-decoration:none;color:white;font-weight:bold;transition:.3s}
+nav a:hover{background:rgba(0,180,216,.7)}
+.lang-btn{background:#023e8a;border:none;color:white;padding:8px 15px;border-radius:20px;cursor:pointer}
+#container{display:flex;flex:1;margin-top:80px;height:calc(100vh - 80px)}
+#sidebar{width:320px;background:rgba(255,255,255,.95);color:#000;overflow-y:auto;padding:15px;border-radius:10px;box-shadow:2px 2px 12px rgba(0,0,0,.3)}
+.story-item{margin-bottom:12px;padding:12px;background:#f0f0f0;color:#000;font-weight:600;border-radius:8px;cursor:pointer}
+.story-item:hover{background:#d0e7f7}
+#map{flex:1}
+.leaflet-popup-content{font-weight:600;color:#000}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo"><strong>نبض عمان الأزرق</strong></div>
+  <nav>
+    <a href="index.html" class="nav-home">القائمة الرئيسية</a>
+    <a href="map.html" class="nav-map">تنبيهات هيئة البيئة ووزارة النقل</a>
+    <a href="stories.html" class="nav-stories">المشاهدات المسجلة للحيتان / الحوادث</a>
+    <a href="reports.html" class="nav-reports">الإبلاغ عن مشاهدة / حادث</a>
+    <a href="procedure.html" class="nav-procedure">قائمة التحقق للإجراءات</a>
+  </nav>
+  <button class="lang-btn" onclick="toggleLanguage()">English</button>
+</header>
+
+<div id="container">
+  <div id="sidebar"></div>
+  <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+let currentLang = localStorage.getItem("lang") || "ar";
+
+const pins = [
+  
+  { coords:[23.36,58.93], ar:{title:"حوت أحدب نافق",date:"26/4/2024",place:"قريات",story:"العثور على حوت أحدب متحلل."}, en:{title:"Dead Humpback Whale",date:"26/4/2024",place:"Qurayyat",story:"Decomposed humpback whale offshore"} },
+  { coords:[20.4711,58.8153], ar:{title:"حوت أحدب مأكول",date:"8/8/2024",place:"جزيرة مصيرة",story:"رصد حوت أحدب مأكول."}, en:{title:"Scavenged Humpback Whale",date:"8/8/2024",place:"Masirah Island",story:"Scavenged humpback whale."} },
+  { coords:[23.355,58.907], ar:{title:"حوت عنبر قزم",date:"13/8/2024",place:"قريات",story:"رصد حوت عنبر قزم."}, en:{title:"Pygmy Sperm Whale",date:"13/8/2024",place:"Qurayyat",story:"Pygmy sperm whale sighted off Qurayyat coast."} },
+  { coords:[23.769236,57.721501], ar:{title:"الحوت القاتل المزيف",date:"10/10/2024",place:"السوادي",story:"حوت قاتل مزيف. الحالة: ميت حديثًا"}, en:{title:"False Killer Whale",date:"10/10/2024",place:"Sawadi",story:"False killer whale. Status: fresh dead"} },
+  { coords:[23.769236,57.721501], ar:{title:"حوت العنبر",date:"9/12/2024",place:"السوادي",story:"حوت عنبر ميت حديثًا."}, en:{title:"Sperm Whale",date:"9/12/2024",place:"Sawadi",story:"Fresh dead sperm whale"} },
+
+  
+  { coords:[21.96758,59.64583], ar:{title:"الحوت القاتل المزيف",date:"6/1/2025",place:"أصيلة",story:"ميت ومأكول جزئيًا."}, en:{title:"False Killer Whale",date:"6/1/2025",place:"Asilah",story:"Partially scavenged."} },
+  { coords:[20.49031,58.38302], ar:{title:"حوت برايد",date:"13/2/2025",place:"بر الحكمان",story:"حوت برايد منتفخ وملتف بالشباك."}, en:{title:"Bryde’s Whale",date:"13/2/2025",place:"Barr al‑Hikman",story:"Bryde’s whale bloated and entangled in nets."} },
+  { coords:[18.58333,56.58333], ar:{title:"حوت أحدب",date:"25/2/2025",place:"الجازر",story:"حوت أحدب منتفخ."}, en:{title:"Humpback Whale",date:"25/2/2025",place:"Al Jazer",story:"Humpback whale bloated."} },
+  { coords:[20.57,58.17], ar:{title:"حوت نافق في البحر",date:"30/3/2025",place:"محوت",story:"نافـق في عرض البحر."}, en:{title:"Dead Whale Offshore",date:"30/3/2025",place:"Mahout",story:"Dead at sea near Mahout."} },
+  { coords:[20.49031,58.38302], ar:{title:"حوت أحدب",date:"5/4/2025",place:"بر الحكمان",story:"حوت أحدب الجسد موجود ومتحلل."}, en:{title:"Humpback Whale",date:"5/4/2025",place:"Barr al‑Hikman",story:"Humpback whale body present and decomposed."} },
+  { coords:[24.7426,56.4670], ar:{title:"صغير حوت أزرق",date:"12/6/2025",place:"شناص",story:"حي."}, en:{title:"Juvenile Blue Whale",date:"12/6/2025",place:"Shinas",story:"Alive."} },
+  { coords:[21.821938,59.553638], ar:{title:"صغير الحوت الأحدب العربي",date:"4/8/2025",place:"الأشخرة",story:"الجسد موجود ومتحلل."}, en:{title:"Juvenile Arabian Humpback Whale",date:"4/8/2025",place:"Ashkharah",story:"Body present and decomposed."} }
+];
+
+const map = L.map('map').setView([23.36,58.93],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+
+let markers=[];
+function addPins(){
+  markers.forEach(m=>map.removeLayer(m));
+  markers=[];
+  const sidebar = document.getElementById("sidebar");
+  sidebar.innerHTML="";
+  pins.forEach(pin=>{
+    const d=currentLang==="ar"?pin.ar:pin.en;
+    const m = L.marker(pin.coords).addTo(map).bindPopup(`<strong>${d.title}</strong><br><em>${d.date}</em><p>${d.story}</p><p>${d.place}</p>`);
+    markers.push(m);
+    const div = document.createElement("div");
+    div.className="story-item";
+    div.innerHTML=`<strong>${d.title}</strong><br><em>${d.date}</em>`;
+    div.onclick = ()=>{map.setView(pin.coords,9); m.openPopup()};
+    sidebar.appendChild(div);
+  });
+}
+
+function applyLanguage(){
+  document.documentElement.dir = currentLang==="ar"?"rtl":"ltr";
+  document.querySelector(".logo").innerText = currentLang==="ar"?"نبض عمان الأزرق":"BLUE PULSE OMAN";
+  document.querySelector(".lang-btn").innerText = currentLang==="ar"?"English":"العربية";
+  const navTexts = currentLang==="ar"
+    ? ["القائمة الرئيسية","تنبيهات هيئة البيئة ووزارة النقل","المشاهدات المسجلة للحيتان / الحوادث","الإبلاغ عن مشاهدة / حادث","قائمة التحقق للإجراءات"]
+    : ["Home","Environmental & Transport Alerts","Recorded Whale Sightings / Incidents","Report a Sighting / Incident","Checklist for Procedures"];
+  document.querySelectorAll("nav a").forEach((a,i)=>a.innerText=navTexts[i]);
+  addPins();
+}
+
+applyLanguage();
+
+
+function toggleLanguage(){
+  currentLang = currentLang==="ar"?"en":"ar";
+  localStorage.setItem("lang", currentLang);
+  applyLanguage();
+}
+</script>
+
+</body>
+</html>
+

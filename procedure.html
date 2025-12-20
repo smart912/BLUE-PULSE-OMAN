@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist | BLUE PULSE OMAN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+    body {
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      padding:20px;
+      background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color:white;
+    }
+    .container {
+      max-width:900px;
+      width:100%;
+      background: rgba(0,36,61,0.6);
+      backdrop-filter: blur(10px);
+      padding:25px;
+      border-radius:20px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.3);
+      text-align:center;
+    }
+    h1 {
+      margin-bottom:15px;
+      color:#caf0f8;
+      font-weight:700;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    }
+    iframe {
+      width:100%;
+      height:80vh;
+      border:none;
+      border-radius:15px;
+      margin-top:20px;
+    }
+    a.button {
+      display:inline-block;
+      margin-top:15px;
+      background: linear-gradient(90deg, #00b4d8, #0077b6);
+      color:white;
+      text-decoration:none;
+      padding:12px 25px;
+      border-radius:25px;
+      font-weight:600;
+      transition:0.3s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    a.button:hover {
+      background: linear-gradient(90deg, #0096c7, #0077b6);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Checklist | قائمة التحقق</h1>
+
+    <!-- زر العودة للصفحة الرئيسية -->
+    <a href="index.html" class="button">القائمة الرئيسية | Home</a>
+
+    <!-- تضمين ملف PDF -->
+    <iframe src="checklist.pdf" allowfullscreen></iframe>
+
+    <!-- زر تحميل PDF -->
+    <a href="checklist.pdf" download class="button">Download PDF</a>
+  </div>
+
+</body>
+</html>

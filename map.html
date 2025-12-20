@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>خريطة كثافة الحيتان - نبض عمان الأزرق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+:root {
+  --blue1: #0077b6;
+  --blue2: #00b4d8;
+  --bg-grad: linear-gradient(180deg, var(--blue1), var(--blue2), #90e0ef);
+}
+* { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  background: var(--bg-grad);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.28);
+  backdrop-filter: blur(6px);
+  z-index: 1400;
+}
+.logo { font-weight: 700; font-size: 1.15rem; }
+nav { display: flex; gap: 10px; align-items: center; }
+nav a {
+  color: #fff;
+  text-decoration: none;
+  background: rgba(0,0,0,0.18);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  min-width: 130px;
+  text-align: center;
+}
+nav a:hover { background: rgba(0,180,216,0.7); }
+.lang-btn {
+  background: #023e8a;
+  color: #fff;
+  border: 0;
+  padding: 8px 12px;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.map-wrap {
+  flex: 1;
+  margin-top: 72px;
+  display: flex;
+  gap: 18px;
+  padding: 18px;
+  height: calc(100vh - 72px);
+}
+#map {
+  flex: 1;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  height: 100%;
+}
+.alert-box {
+  position: absolute;
+  z-index: 1450;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.97);
+  color: #0b3b4a;
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  max-width: 820px;
+  width: calc(100% - 40px);
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.alert-box.show { opacity: 1; }
+.alert-box em { display: block; font-weight: 500; color: #3b3b3b; margin-top: 6px; }
+.legend {
+  position: absolute;
+  z-index: 1450;
+  bottom: 26px;
+  background: rgba(255,255,255,0.97);
+  color: #000;
+  padding: 10px 12px;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+  font-weight: 600;
+}
+.legend .item { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.legend .sw { width: 18px; height: 18px; border-radius: 3px; display: inline-block; }
+.side-panel {
+  width: 340px;
+  max-width: 40vw;
+  background: rgba(255,255,255,0.95);
+  color: #000;
+  border-radius: 12px;
+  padding: 12px;
+  overflow: auto;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+.side-panel h3 { margin: 6px 0 10px; font-size: 1.05rem; }
+.region-item {
+  padding: 10px;
+  background: #f3f6f8;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.region-item:hover { background: #e6f3fb; }
+.leaflet-popup-content { font-weight: 600; }
+.leaflet-popup-content p { margin: 6px 0; font-weight: 500; }
+@media (max-width:900px) {
+  nav a { min-width: 100px; }
+  .side-panel { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><strong>نبض عمان الأزرق</strong></div>
+  <nav>
+    <a href="index.html" class="nav-home">القائمة الرئيسية</a>
+    <a href="map.html" class="nav-map">تنبيهات هيئة البيئة ووزارة النقل</a>
+    <a href="stories.html" class="nav-stories">المشاهدات المسجلة للحيتان / الحوادث</a>
+    <a href="reports.html" class="nav-reports">الإبلاغ عن مشاهدة / حادث</a>
+    <a href="procedure.html" class="nav-procedure">قائمة التحقق للإجراءات</a>
+  </nav>
+  <button class="lang-btn">English</button>
+</header>
+
+<div class="alert-box" id="alertBox">
+  <strong id="alertTitle">تنبيه — تحديثات حية</strong>
+  <em id="alertBody">هذه الخريطة تعتمد على تحديثات دورية من هيئة البيئة ووزارة النقل. المعلومات قابلة للتغيير ويجب أخذ التنبيهات الرسمية بعين الاعتبار قبل اتخاذ قرارات ملاحة.</em>
+</div>
+
+<div class="map-wrap">
+  <div class="side-panel" id="sidePanel">
+    <h3 id="sideTitle">مناطق ساحل سلطنة عمان حسب الكثافة</h3>
+    <div id="regionsList"></div>
+    <hr />
+    <p id="sideNote" style="font-size:0.95rem;color:#333;margin-top:8px">
+      البيانات معروضة بألوان: <strong>أحمر=عالية</strong> — <strong>أصفر=متوسطة</strong> — <strong>أخضر=منخفضة</strong>.
+    </p>
+  </div>
+  <div id="map"></div>
+  <div class="legend" id="legend">
+    <div style="font-weight:700;margin-bottom:6px" id="legendTitle">كثافة الحيتان</div>
+    <div class="item"><span class="sw" style="background:#ff4d4d"></span> <span id="lgHigh">عالية</span></div>
+    <div class="item"><span class="sw" style="background:#ffcc00"></span> <span id="lgMed">متوسطة</span></div>
+    <div class="item"><span class="sw" style="background:#4CAF50"></span> <span id="lgLow">منخفضة</span></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+// ===== بيانات المناطق (شاملة محوت) =====
+const regions = [
+  {id:'musandam', name_ar:'مسندم', name_en:'Musandam', polygon:[[26.33,56.6],[26.23,56.8],[26.03,56.75],[25.98,56.6],[26.13,56.5]], density:'high', note_ar:'كثافة مرتفعة', note_en:'High density'},
+  {id:'sohar', name_ar:'صحار - شمال الباطنة', name_en:'Sohar - N. Al Batinah', polygon:[[24.55,56.85],[24.5,57.0],[24.35,56.95],[24.3,56.8],[24.45,56.75]], density:'low', note_ar:'كثافة منخفضة', note_en:'Low density'},
+  {id:'muscat', name_ar:'مسقط', name_en:'Muscat', polygon:[[23.79,58.25],[23.84,58.4],[23.69,58.45],[23.64,58.3],[23.74,58.2]], density:'high', note_ar:'كثافة مرتفعة', note_en:'High density'},
+  {id:'sur', name_ar:'صور - الشرقية', name_en:'Sur - Eastern', polygon:[[22.95,59.62],[22.9,59.82],[22.65,59.77],[22.6,59.62],[22.75,59.52]], density:'medium', note_ar:'كثافة متوسطة', note_en:'Medium density'},
+  {id:'rasalhadd', name_ar:'رأس الحد - الشرقية الجنوبية', name_en:'Ras Al Hadd - SE', polygon:[[22.55,59.88],[22.5,60.08],[22.25,60.03],[22.3,59.88],[22.4,59.83]], density:'high', note_ar:'كثافة مرتفعة', note_en:'High density'},
+  {id:'duqm', name_ar:'الدقم - الوسطى', name_en:'Duqm - Central', polygon:[[19.7,57.8],[19.65,58.0],[19.4,57.95],[19.45,57.8],[19.6,57.75]], density:'high', note_ar:'كثافة مرتفعة', note_en:'High density'},
+  {id:'salalah', name_ar:'صلالة - ظفار', name_en:'Salalah - Dhofar', polygon:[[16.95,54.15],[16.9,54.4],[16.75,54.35],[16.7,54.2],[16.85,54.1]], density:'high', note_ar:'كثافة مرتفعة موسمياً', note_en:'High seasonal density'},
+  {
+    id: "suwaiq",
+    name_ar: "السويق - شمال الباطنة",
+    name_en: "Al Suwaiq - North Al Batinah",
+    polygon: [[23.97, 57.35],[24.12, 57.40],[24.07, 57.55],[23.92, 57.60],[23.87, 57.45]],
+    density: "medium",
+    note_ar: "كثافة متوسطة — ازدحام ملاحي موسمي",
+    note_en: "Medium density — seasonal vessel traffic"
+  },
+  {id:'masirah', name_ar:'مصيرة', name_en:'Masirah Island', polygon:[[20.60,58.65],[20.55,58.80],[20.25,58.75],[20.20,58.55],[20.45,58.45]], density:'high', note_ar:'كثافة مرتفعة', note_en:'High density'},
+{id:'mahout', name_ar:'محوت', name_en:'Mahout', polygon:[[20.7,58.1],[20.65,58.3],[20.4,58.25],[20.45,58.1],[20.6,58.05]], density:'high', note_ar:'كثافة مرتفعة', note_en:'High density'}
+
+];
+
+// ===== ألوان الكثافة =====
+function colorForDensity(d){ return d==='high'?'#ff4d4d':d==='medium'?'#ffcc00':'#4CAF50'; }
+
+// ===== إنشاء الخريطة =====
+const map = L.map('map').setView([22.8,58.0],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{ attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
+
+// ===== رسم المضلعات =====
+const regionLayers = {};
+regions.forEach(r=>{
+  const poly = L.polygon(r.polygon,{
+    color: null,
+    fillColor: colorForDensity(r.density),
+    fillOpacity:0.45,
+    weight:0
+  }).addTo(map);
+  regionLayers[r.id] = poly;
+
+  const updatePopup = (lang)=>{
+    let message='';
+    if(r.density==='high') message = lang==='ar'?'أدخل منطقة عالية الخطورة، خفّض السرعة إلى 10 عقد أو أقل':'Entering high risk area, reduce speed to 10 knots or less';
+    if(r.density==='medium') message = lang==='ar'?'يجب أن تبحر السفينة بسرعة آمنة ومراقبة الحيتان':'Vessel shall proceed with safe speed and maintain lookout for whales';
+    poly.bindPopup(
+      `<strong>${lang==='ar'?r.name_ar:r.name_en}</strong>
+      <p>${lang==='ار'?r.note_ar:r.note_en}</p>
+      <p>${lang==='ar'?'مستوى الكثافة: ':'Density level: '}<strong>${r.density==='high'?(lang==='ار'?'عالية':'High'):r.density==='medium'?(lang==='ار'?'متوسطة':'Medium'):'Low'}</strong></p>
+      ${message?`<p style="color:#d32f2f;font-weight:600;">${message}</p>`:''}`
+    );
+  };
+  updatePopup(localStorage.getItem('lang')||'ar');
+  r.updatePopup = updatePopup;
+});
+
+// ===== القائمة الجانبية =====
+function renderRegionsList(lang){
+  const regionsList = document.getElementById('regionsList');
+  regionsList.innerHTML='';
+  regions.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='region-item';
+    div.innerHTML = `<strong>${lang==='ar'?r.name_ar:r.name_en}</strong>
+                     <div style="margin-top:6px;color:#555">${lang==='ar'?(r.density==='high'?'عالية':(r.density==='medium'?'متوسطة':'منخفضة')):r.density}</div>`;
+    div.onclick = ()=>{ map.fitBounds(regionLayers[r.id].getBounds(),{padding:[30,30]}); regionLayers[r.id].openPopup(); };
+    regionsList.appendChild(div);
+  });
+}
+
+// ===== تنبيه المرور على الخريطة =====
+const alertBox = document.getElementById('alertBox');
+document.getElementById('map').addEventListener('mouseenter',()=>alertBox.classList.add('show'));
+document.getElementById('map').addEventListener('mouseleave',()=>alertBox.classList.remove('show'));
+
+// ===== تبديل اللغة =====
+let currentLang = localStorage.getItem('lang')||'ar';
+const langBtn = document.querySelector('.lang-btn');
+function applyLanguage(lang){
+  currentLang=lang;
+  localStorage.setItem('lang',lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+
+  document.querySelector('.logo').innerText = lang==='ar'?'نبض عمان الأزرق':'BLUE PULSE OMAN';
+  document.querySelector('.nav-home').innerText = lang==='ar'?'القائمة الرئيسية':'Home';
+  document.querySelector('.nav-map').innerText = lang==='ar'?'تنبيهات هيئة البيئة ووزارة النقل':'EA and Ministry Alerts';
+  document.querySelector('.nav-stories').innerText = lang==='ar'?'المشاهدات المسجلة للحيتان / الحوادث':'Recorded Whale Sightings / Incidents';
+  document.querySelector('.nav-reports').innerText = lang==='ار'?'الإبلاغ عن مشاهدة / حادث':'Report Sighting / Incident';
+  document.querySelector('.nav-procedure').innerText = lang==='ar'?'قائمة التحقق للإجراءات':'Procedure Check List';
+  langBtn.innerText = lang==='ar'?'English':'العربية';
+
+  renderRegionsList(lang);
+  document.getElementById('sideTitle').innerText = lang==='ar'?'مناطق ساحل سلطنة عمان حسب الكثافة':'Oman Coast Regions by Density';
+  document.getElementById('sideNote').innerHTML = lang==='ar'?'البيانات معروضة بألوان: <strong>أحمر=عالية</strong> — <strong>أصفر=متوسطة</strong> — <strong>أخضر=منخفضة</strong>.':'Data shown by colors: <strong>Red=High</strong> — <strong>Yellow=Medium</strong> — <strong>Green=Low</strong>.';
+  document.getElementById('alertTitle').innerText = lang==='ar'?'تنبيه — تحديثات حية':'Alert — Live updates';
+  document.getElementById('alertBody').innerText = lang==='ar'?'هذه الخريطة تعتمد على تحديثات دورية من هيئة البيئة ووزارة النقل. المعلومات قابلة للتغيير ويجب أخذ التنبيهات الرسمية بعين الاعتبار قبل اتخاذ قرارات ملاحة.':'This map relies on periodic updates from the Environment Authority and Ministry of Transport. Information may change; consult official notices before navigation decisions.';
+  document.getElementById('legendTitle').innerText = lang==='ar'?'كثافة الحيتان':'Whale density';
+  document.getElementById('lgHigh').innerText = lang==='ar'?'عالية':'High';
+  document.getElementById('lgMed').innerText = lang==='ar'?'متوسطة':'Medium';
+  document.getElementById('lgLow').innerText = lang==='ar'?'منخفضة':'Low';
+
+  const legend=document.getElementById('legend');
+  if(lang==='ar'){ legend.style.left='26px'; legend.style.right='auto'; }
+  else { legend.style.right='26px'; legend.style.left='auto'; }
+
+  regions.forEach(r=>r.updatePopup(lang));
+}
+langBtn.addEventListener('click',()=>applyLanguage(currentLang==='ar'?'en':'ar'));
+applyLanguage(currentLang);
+</script>
+</body>
+</html>
