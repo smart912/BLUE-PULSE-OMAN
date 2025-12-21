@@ -43,6 +43,9 @@ button:hover {background:#0096c7;}
   padding:8px 15px; border-radius:20px; cursor:pointer; transition:background 0.3s; z-index:1000;
 }
 .lang-btn:hover {background:#0077b6;}
+.preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+.preview img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:2px solid #90e0ef;}
+.note{margin-top:10px;font-size:0.9rem;color:#ade8f4;}
 @media(max-width:600px){.form-container{padding:30px 20px;}}
 </style>
 </head>
@@ -54,8 +57,10 @@ button:hover {background:#0096c7;}
 <h1 class="form-title">بلاغ جديد | New Report</h1>
 
 <form id="reportForm" action="https://formsubmit.co/bluepulse.om@gmail.com" method="POST" enctype="multipart/form-data">
+  <!-- FormSubmit إعدادات -->
   <input type="hidden" name="_next" value="https://bluepulseoman.om/thanks.html">
   <input type="hidden" name="_captcha" value="false">
+  <input type="text" name="_honey" style="display:none">
 
   <label for="reportingType" class="reporting-label">أقوم بالإبلاغ عن نفسي أو عن سفينة أخرى؟ | Reporting On Behalf</label>
   <div class="radio-group" id="reportingType">
@@ -98,7 +103,9 @@ button:hover {background:#0096c7;}
   <textarea id="incidentDescription" name="Incident_Description" placeholder="صف الحادث أو الملاحظة..."></textarea>
 
   <label for="images" class="img-label">إرفاق صور الحادثة | Incident Photos</label>
-  <input type="file" id="images" name="Images" accept="image/png,image/jpeg,image/jpg" multiple>
+  <input type="file" id="images" name="Images" accept="image/png,image/jpeg,image/jpg" multiple onchange="previewImages(this)">
+  <div class="preview" id="preview"></div>
+  <p class="note"><span id="noteText">✔️ سيتم إرسال الصور كمرفقات إلى البريد الإلكتروني.</span></p>
 
   <button type="submit" class="submit-btn">إرسال البلاغ | Submit Report</button>
 </form>
@@ -137,6 +144,7 @@ function toggleLanguage(initial=false){
     document.querySelector(".loc-label").innerText = "Location Details"; document.querySelector("#locationDetails").placeholder="Detailed location description...";
     document.querySelector(".desc-label").innerText = "Incident Description"; document.querySelector("#incidentDescription").placeholder="Describe incident or note...";
     document.querySelector(".img-label").innerText = "Incident Photos";
+    document.getElementById("noteText").innerText = "✔️ Images will be sent as attachments to the email.";
     document.querySelector(".submit-btn").innerText = "Submit Report";
     document.querySelector(".lang-btn").innerText = "العربية";
     currentLang="en";
@@ -160,11 +168,27 @@ function toggleLanguage(initial=false){
     document.querySelector(".loc-label").innerText = "الموقع بالتفصيل"; document.querySelector("#locationDetails").placeholder="وصف دقيق للموقع...";
     document.querySelector(".desc-label").innerText = "الوصف / الملاحظات"; document.querySelector("#incidentDescription").placeholder="صف الحادث أو الملاحظة...";
     document.querySelector(".img-label").innerText = "إرفاق صور الحادثة";
+    document.getElementById("noteText").innerText = "✔️ سيتم إرسال الصور كمرفقات إلى البريد الإلكتروني.";
     document.querySelector(".submit-btn").innerText = "إرسال البلاغ";
     document.querySelector(".lang-btn").innerText = "English";
     currentLang="ar";
   }
   localStorage.setItem("lang", currentLang);
+}
+
+
+function previewImages(input){
+  const preview = document.getElementById("preview");
+  preview.innerHTML = "";
+  [...input.files].forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement("img");
+      img.src = e.target.result;
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
 }
 </script>
 
