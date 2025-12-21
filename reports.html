@@ -21,27 +21,14 @@ body {
 h1 {font-size:2rem;color:#caf0f8;margin-bottom:20px;}
 form {display:flex;flex-direction:column;gap:15px; text-align:right; direction:rtl;}
 label {text-align:right;font-weight:600;color:#90e0ef;}
-input,textarea,select {
-  padding:10px 15px;border:none;border-radius:10px;outline:none;
-  background:rgba(255,255,255,0.9);font-size:1rem;direction:rtl;
-}
+input,textarea,select {padding:10px 15px;border:none;border-radius:10px;outline:none;background:rgba(255,255,255,0.9);font-size:1rem;direction:rtl;}
 textarea {resize:vertical;min-height:100px;}
-button {
-  background:#00b4d8;color:white;border:none;border-radius:20px;
-  padding:12px;font-size:1.1rem;cursor:pointer;transition:background 0.3s;margin-top:10px;
-}
+button {background:#00b4d8;color:white;border:none;border-radius:20px;padding:12px;font-size:1.1rem;cursor:pointer;transition:background 0.3s;margin-top:10px;}
 button:hover {background:#0096c7;}
-.back-btn {
-  background:rgba(255,255,255,0.2);color:#caf0f8;font-size:0.9rem;margin-top:20px;
-  text-decoration:none;display:inline-block;padding:8px 15px;border-radius:15px;
-  transition:background 0.3s;
-}
+.back-btn {background:rgba(255,255,255,0.2);color:#caf0f8;font-size:0.9rem;margin-top:20px;text-decoration:none;display:inline-block;padding:8px 15px;border-radius:15px;transition:background 0.3s;}
 .back-btn:hover {background:rgba(255,255,255,0.4);}
 .radio-group {display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-bottom:15px;}
-.lang-btn {
-  position:fixed; top:20px; right:20px; background:#023e8a; border:none; color:white;
-  padding:8px 15px; border-radius:20px; cursor:pointer; transition:background 0.3s; z-index:1000;
-}
+.lang-btn {position:fixed; top:20px; right:20px; background:#023e8a; border:none; color:white; padding:8px 15px; border-radius:20px; cursor:pointer; transition:background 0.3s; z-index:1000;}
 .lang-btn:hover {background:#0077b6;}
 .preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
 .preview img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:2px solid #90e0ef;}
@@ -57,9 +44,7 @@ button:hover {background:#0096c7;}
 <h1 class="form-title">بلاغ جديد | New Report</h1>
 
 <form id="reportForm" action="https://formsubmit.co/bluepulse.om@gmail.com" method="POST" enctype="multipart/form-data">
-  <!-- FormSubmit إعدادات -->
-<input type="hidden" name="_next" value="thanks.html">
-
+  <input type="hidden" name="_next" value="https://smart912.github.io/BLUE-PULSE-OMAN/thanks.html">
   <input type="hidden" name="_captcha" value="false">
   <input type="text" name="_honey" style="display:none">
 
@@ -115,69 +100,7 @@ button:hover {background:#0096c7;}
 </div>
 
 <script>
-let currentLang = localStorage.getItem("lang") || "ar";
-
-document.addEventListener("DOMContentLoaded", () => {
-  if(currentLang === "en") toggleLanguage(true);
-});
-
-function toggleLanguage(initial=false){
-  const form = document.getElementById("reportForm");
-  const labels = form.querySelectorAll("label");
-  const inputs = form.querySelectorAll("input, textarea, select");
-
-  if(currentLang === "ar" || (initial && currentLang === "en")){
-    form.style.direction = "ltr";
-    form.style.textAlign = "left";
-    labels.forEach(l => l.style.textAlign = "left");
-    inputs.forEach(i => i.style.direction = "ltr");
-
-    document.querySelector(".form-title").innerText = "New Report";
-    document.querySelector(".reporting-label").innerText = "Reporting On Behalf";
-    document.querySelector(".radio1").innerHTML = '<input type="radio" name="Reporting_Type" value="on_my_behalf"> I am reporting on my behalf';
-    document.querySelector(".radio2").innerHTML = '<input type="radio" name="Reporting_Type" value="on_behalf_of_another_ship"> I am reporting on behalf of another ship';
-    document.querySelector(".ship-label").innerText = "Ship Name"; document.querySelector("#shipName").placeholder="Enter Ship Name";
-    document.querySelector(".imo-label").innerText = "IMO Number"; document.querySelector("#imoNumber").placeholder="IMO No.";
-    document.querySelector(".call-label").innerText = "Call Sign"; document.querySelector("#callSign").placeholder="Call Sign";
-    document.querySelector(".flag-label").innerText = "Flag";
-    document.querySelector(".lat-label").innerText = "Latitude"; document.querySelector("#latitude").placeholder="e.g. 23.6100";
-    document.querySelector(".lon-label").innerText = "Longitude"; document.querySelector("#longitude").placeholder="e.g. 58.5400";
-    document.querySelector(".loc-label").innerText = "Location Details"; document.querySelector("#locationDetails").placeholder="Detailed location description...";
-    document.querySelector(".desc-label").innerText = "Incident Description"; document.querySelector("#incidentDescription").placeholder="Describe incident or note...";
-    document.querySelector(".img-label").innerText = "Incident Photos";
-    document.getElementById("noteText").innerText = "✔️ Images will be sent as attachments to the email.";
-    document.querySelector(".submit-btn").innerText = "Submit Report";
-    document.querySelector(".lang-btn").innerText = "العربية";
-    currentLang="en";
-
-  } else {
-    form.style.direction = "rtl";
-    form.style.textAlign = "right";
-    labels.forEach(l => l.style.textAlign = "right");
-    inputs.forEach(i => i.style.direction = "rtl");
-
-    document.querySelector(".form-title").innerText = "بلاغ جديد";
-    document.querySelector(".reporting-label").innerText = "أقوم بالإبلاغ عن نفسي أو عن سفينة أخرى؟";
-    document.querySelector(".radio1").innerHTML = '<input type="radio" name="Reporting_Type" value="on_my_behalf"> أقوم بالإبلاغ عن نفسي';
-    document.querySelector(".radio2").innerHTML = '<input type="radio" name="Reporting_Type" value="on_behalf_of_another_ship"> أقوم بالإبلاغ عن سفينة أخرى';
-    document.querySelector(".ship-label").innerText = "اسم السفينة"; document.querySelector("#shipName").placeholder="أدخل اسم السفينة";
-    document.querySelector(".imo-label").innerText = "رقم IMO"; document.querySelector("#imoNumber").placeholder="رقم IMO";
-    document.querySelector(".call-label").innerText = "نداء الاتصال"; document.querySelector("#callSign").placeholder="نداء الاتصال";
-    document.querySelector(".flag-label").innerText = "علم الدولة";
-    document.querySelector(".lat-label").innerText = "خط العرض"; document.querySelector("#latitude").placeholder="مثلاً: 23.6100";
-    document.querySelector(".lon-label").innerText = "خط الطول"; document.querySelector("#longitude").placeholder="مثلاً: 58.5400";
-    document.querySelector(".loc-label").innerText = "الموقع بالتفصيل"; document.querySelector("#locationDetails").placeholder="وصف دقيق للموقع...";
-    document.querySelector(".desc-label").innerText = "الوصف / الملاحظات"; document.querySelector("#incidentDescription").placeholder="صف الحادث أو الملاحظة...";
-    document.querySelector(".img-label").innerText = "إرفاق صور الحادثة";
-    document.getElementById("noteText").innerText = "✔️ سيتم إرسال الصور كمرفقات إلى البريد الإلكتروني.";
-    document.querySelector(".submit-btn").innerText = "إرسال البلاغ";
-    document.querySelector(".lang-btn").innerText = "English";
-    currentLang="ar";
-  }
-  localStorage.setItem("lang", currentLang);
-}
-
-
+// معاينة الصور
 function previewImages(input){
   const preview = document.getElementById("preview");
   preview.innerHTML = "";
@@ -190,6 +113,55 @@ function previewImages(input){
     };
     reader.readAsDataURL(file);
   });
+}
+
+// اللغة
+let currentLang = localStorage.getItem("lang") || "ar";
+document.addEventListener("DOMContentLoaded", () => {if(currentLang==="en") toggleLanguage(true);});
+function toggleLanguage(initial=false){
+  const form=document.getElementById("reportForm");
+  const labels=form.querySelectorAll("label");
+  const inputs=form.querySelectorAll("input, textarea, select");
+  if(currentLang==="ar" || (initial && currentLang==="en")){
+    form.style.direction="ltr"; form.style.textAlign="left";
+    labels.forEach(l=>l.style.textAlign="left"); inputs.forEach(i=>i.style.direction="ltr");
+    document.querySelector(".form-title").innerText="New Report";
+    document.querySelector(".reporting-label").innerText="Reporting On Behalf";
+    document.querySelector(".radio1").innerHTML='<input type="radio" name="Reporting_Type" value="on_my_behalf"> I am reporting on my behalf';
+    document.querySelector(".radio2").innerHTML='<input type="radio" name="Reporting_Type" value="on_behalf_of_another_ship"> I am reporting on behalf of another ship';
+    document.querySelector(".ship-label").innerText="Ship Name"; document.querySelector("#shipName").placeholder="Enter Ship Name";
+    document.querySelector(".imo-label").innerText="IMO Number"; document.querySelector("#imoNumber").placeholder="IMO No.";
+    document.querySelector(".call-label").innerText="Call Sign"; document.querySelector("#callSign").placeholder="Call Sign";
+    document.querySelector(".flag-label").innerText="Flag";
+    document.querySelector(".lat-label").innerText="Latitude"; document.querySelector("#latitude").placeholder="e.g. 23.6100";
+    document.querySelector(".lon-label").innerText="Longitude"; document.querySelector("#longitude").placeholder="e.g. 58.5400";
+    document.querySelector(".loc-label").innerText="Location Details"; document.querySelector("#locationDetails").placeholder="Detailed location description...";
+    document.querySelector(".desc-label").innerText="Incident Description"; document.querySelector("#incidentDescription").placeholder="Describe incident or note...";
+    document.querySelector(".img-label").innerText="Incident Photos";
+    document.getElementById("noteText").innerText="✔️ Images will be sent as attachments to the email.";
+    document.querySelector(".submit-btn").innerText="Submit Report";
+    document.querySelector(".lang-btn").innerText="العربية"; currentLang="en";
+  } else {
+    form.style.direction="rtl"; form.style.textAlign="right";
+    labels.forEach(l=>l.style.textAlign="right"); inputs.forEach(i=>i.style.direction="rtl");
+    document.querySelector(".form-title").innerText="بلاغ جديد";
+    document.querySelector(".reporting-label").innerText="أقوم بالإبلاغ عن نفسي أو عن سفينة أخرى؟";
+    document.querySelector(".radio1").innerHTML='<input type="radio" name="Reporting_Type" value="on_my_behalf"> أقوم بالإبلاغ عن نفسي';
+    document.querySelector(".radio2").innerHTML='<input type="radio" name="Reporting_Type" value="on_behalf_of_another_ship"> أقوم بالإبلاغ عن سفينة أخرى';
+    document.querySelector(".ship-label").innerText="اسم السفينة"; document.querySelector("#shipName").placeholder="أدخل اسم السفينة";
+    document.querySelector(".imo-label").innerText="رقم IMO"; document.querySelector("#imoNumber").placeholder="رقم IMO";
+    document.querySelector(".call-label").innerText="نداء الاتصال"; document.querySelector("#callSign").placeholder="نداء الاتصال";
+    document.querySelector(".flag-label").innerText="علم الدولة";
+    document.querySelector(".lat-label").innerText="خط العرض"; document.querySelector("#latitude").placeholder="مثلاً: 23.6100";
+    document.querySelector(".lon-label").innerText="خط الطول"; document.querySelector("#longitude").placeholder="مثلاً: 58.5400";
+    document.querySelector(".loc-label").innerText="الموقع بالتفصيل"; document.querySelector("#locationDetails").placeholder="وصف دقيق للموقع...";
+    document.querySelector(".desc-label").innerText="الوصف / الملاحظات"; document.querySelector("#incidentDescription").placeholder="صف الحادث أو الملاحظة...";
+    document.querySelector(".img-label").innerText="إرفاق صور الحادثة";
+    document.getElementById("noteText").innerText="✔️ سيتم إرسال الصور كمرفقات إلى البريد الإلكتروني.";
+    document.querySelector(".submit-btn").innerText="إرسال البلاغ";
+    document.querySelector(".lang-btn").innerText="English"; currentLang="ar";
+  }
+  localStorage.setItem("lang", currentLang);
 }
 </script>
 

@@ -3,24 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>شكراً | Thank You</title>
+<title>شكراً | Thank You - BLUE PULSE OMAN</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
-body{
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body {
   background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e') center/cover no-repeat fixed;
-  min-height:100vh;display:flex;justify-content:center;align-items:center;flex-direction:column;
-  color:white;text-align:center;backdrop-filter:blur(5px);
+  min-height:100vh;color:white;display:flex;justify-content:center;align-items:center;flex-direction:column;
+  text-align:center;padding:20px;backdrop-filter:blur(5px);
 }
-.container{background:rgba(0,36,61,0.85);padding:40px 30px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,0.4);}
-h1{font-size:2.5rem;color:#caf0f8;margin-bottom:20px;}
-p{font-size:1.2rem;margin-bottom:30px;}
-button{background:#00b4d8;color:white;border:none;border-radius:25px;padding:12px 25px;font-size:1.1rem;cursor:pointer;transition:0.3s;}
-button:hover{background:#0096c7;}
-.lang-btn {
-  position:fixed; top:20px; right:20px; background:#023e8a; border:none; color:white;
-  padding:8px 15px; border-radius:20px; cursor:pointer; transition:background 0.3s; z-index:1000;
-}
+.container {background:rgba(0,36,61,0.8);padding:50px 30px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,0.4);}
+h1 {font-size:2.5rem;color:#caf0f8;margin-bottom:20px;}
+p {font-size:1.2rem;margin-bottom:30px;}
+a {display:inline-block;background:#00b4d8;color:white;padding:12px 25px;border-radius:25px;text-decoration:none;font-weight:bold;transition:0.3s;}
+a:hover {background:#0096c7;}
+.lang-btn {position:fixed; top:20px; right:20px; background:#023e8a; border:none; color:white;
+  padding:8px 15px; border-radius:20px; cursor:pointer; transition:background 0.3s; z-index:1000;}
 .lang-btn:hover {background:#0077b6;}
 </style>
 </head>
@@ -29,41 +27,41 @@ button:hover{background:#0096c7;}
 <button class="lang-btn" onclick="toggleLanguage()">English</button>
 
 <div class="container">
-  <h1 class="title">شكراً لإرسال البلاغ! | Thank You!</h1>
-  <p class="message">تم استلام بلاغك بنجاح وسيتم معالجته.</p>
-  <button onclick="location.href='reports.html'" class="back-btn">العودة لنموذج البلاغ | Back to Report</button>
+<h1 id="thankTitle">شكراً لتقديم البلاغ!</h1>
+<p id="thankText">تم استلام بياناتك بنجاح وسنتواصل عند الحاجة.</p>
+<a href="index.html" id="homeBtn">العودة إلى الرئيسية</a>
 </div>
 
 <script>
 let currentLang = localStorage.getItem("lang") || "ar";
 
-document.addEventListener("DOMContentLoaded", () => { 
-  if(currentLang === "en") toggleLanguage(true); 
+document.addEventListener("DOMContentLoaded", () => {
+  if(currentLang === "en") toggleLanguage(true);
 });
 
 function toggleLanguage(initial=false){
-  const html=document.documentElement;
-  const title=document.querySelector(".title");
-  const message=document.querySelector(".message");
-  const backBtn=document.querySelector(".back-btn");
-  const langBtn=document.querySelector(".lang-btn");
+  const title = document.getElementById("thankTitle");
+  const text = document.getElementById("thankText");
+  const btn = document.getElementById("homeBtn");
+  const langBtn = document.querySelector(".lang-btn");
 
-  if(currentLang==="ar"||(initial&&currentLang==="en")){
-    html.lang="en"; html.dir="ltr";
-    title.innerText="Thank You! | شكراً لإرسال البلاغ!";
-    message.innerText="Your report has been received successfully and will be processed.";
-    backBtn.innerText="Back to Report | العودة لنموذج البلاغ";
-    langBtn.innerText="العربية";
+  if(currentLang==="ar" || (initial && currentLang==="en")){
+    document.documentElement.lang="en"; document.documentElement.dir="ltr";
+    title.innerText = "Thank You for Your Report!";
+    text.innerText = "Your report has been successfully submitted. We will contact you if needed.";
+    btn.innerText = "Back to Home";
+    langBtn.innerText = "العربية";
     currentLang="en";
   } else {
-    html.lang="ar"; html.dir="rtl";
-    title.innerText="شكراً لإرسال البلاغ! | Thank You!";
-    message.innerText="تم استلام بلاغك بنجاح وسيتم معالجته.";
-    backBtn.innerText="العودة لنموذج البلاغ | Back to Report";
-    langBtn.innerText="English";
+    document.documentElement.lang="ar"; document.documentElement.dir="rtl";
+    title.innerText = "شكراً لتقديم البلاغ!";
+    text.innerText = "تم استلام بياناتك بنجاح وسنتواصل عند الحاجة.";
+    btn.innerText = "العودة إلى الرئيسية";
+    langBtn.innerText = "English";
     currentLang="ar";
   }
-  localStorage.setItem("lang",currentLang);
+
+  localStorage.setItem("lang", currentLang);
 }
 </script>
 
